@@ -41,7 +41,7 @@ from agent import (
     run_sql,
 )
 
-st.set_page_config(page_title="QueryPilot", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="QueryPilot", page_icon=":material/database_search:", layout="wide")
 
 # On a fresh deployment the demo DB is not in git (*.db is gitignored). Build it
 # once from the committed generator so the app has real data to query on boot.
@@ -79,7 +79,7 @@ def _render_chart(df: pd.DataFrame, key: str):
     if not numeric_cols:
         return
 
-    with st.expander("📊 Auto-chart", expanded=len(df) <= 50):
+    with st.expander(":material/bar_chart: Chart", expanded=len(df) <= 50):
         chart_type = st.selectbox(
             "Chart type",
             ["Bar", "Line", "Pie", "Scatter"],
@@ -90,19 +90,19 @@ def _render_chart(df: pd.DataFrame, key: str):
         y_col = st.selectbox("Y axis", numeric_cols, key=f"y_{key}")
 
         if chart_type == "Bar":
-            fig = px.bar(df, x=x_col, y=y_col, color_discrete_sequence=["#1f2937"])
+            fig = px.bar(df, x=x_col, y=y_col)
         elif chart_type == "Line":
-            fig = px.line(df, x=x_col, y=y_col, markers=True, color_discrete_sequence=["#1f2937"])
+            fig = px.line(df, x=x_col, y=y_col, markers=True)
         elif chart_type == "Pie":
             fig = px.pie(df, names=x_col, values=y_col)
         else:
-            fig = px.scatter(df, x=x_col, y=y_col, color_discrete_sequence=["#1f2937"])
+            fig = px.scatter(df, x=x_col, y=y_col)
 
-        fig.update_layout(plot_bgcolor="white", margin={"t": 20, "b": 10}, height=320)
+        fig.update_layout(margin={"t": 20, "b": 10}, height=320)
         st.plotly_chart(fig, use_container_width=True)
 
 
-_CONFIDENCE_BADGE = {"high": "🟢", "medium": "🟡", "low": "🔴"}
+_CONFIDENCE_BADGE = {"high": ":green[●]", "medium": ":yellow[●]", "low": ":red[●]"}
 
 
 def _render_rag_context(entry: dict):
@@ -110,7 +110,7 @@ def _render_rag_context(entry: dict):
     prompt for this answer, plus a confidence indicator from the chunk count.
     Absent for demo-mode SQL (human-authored, no LLM/RAG in the loop)."""
     if entry.get("used_rag_fallback") and not entry.get("retrieved_chunks"):
-        st.caption("🗂️ Full schema used (RAG retrieval unavailable or empty for this database)")
+        st.caption("Full schema used (RAG retrieval unavailable or empty for this database)")
         return
     if "rag_confidence" not in entry:
         return  # demo mode: no LLM call, nothing to show
@@ -118,10 +118,10 @@ def _render_rag_context(entry: dict):
     chunks = entry.get("retrieved_chunks", [])
     few_shot = entry.get("few_shot_examples", [])
     confidence = entry.get("rag_confidence", "low")
-    badge = _CONFIDENCE_BADGE.get(confidence, "🔴")
+    badge = _CONFIDENCE_BADGE.get(confidence, ":red[●]")
     st.caption(f"{badge} Retrieval confidence: **{confidence}** ({len(chunks)} schema chunks matched)")
 
-    with st.expander(f"🔎 Retrieved Context ({len(chunks)} chunks)"):
+    with st.expander(f":material/search: Retrieved context ({len(chunks)} chunks)"):
         if not chunks:
             st.caption("No schema chunks retrieved.")
         for c in chunks:
@@ -129,7 +129,7 @@ def _render_rag_context(entry: dict):
             st.markdown(f"**[{meta.get('chunk_type', '?')}] {meta.get('table_name', '?')}**")
             st.code(c.get("text", ""), language="text")
 
-    with st.expander(f"🧭 Similar Past Queries ({len(few_shot)})"):
+    with st.expander(f":material/history: Similar past queries ({len(few_shot)})"):
         if not few_shot:
             st.caption("No similar past queries yet — the history store fills in as you ask more.")
         for ex in few_shot:
@@ -141,14 +141,14 @@ def _render_export(df: pd.DataFrame, key: str):
     """Export buttons: CSV and JSON."""
     c1, c2 = st.columns(2)
     c1.download_button(
-        "⬇️ CSV",
+        ":material/download: CSV",
         df.to_csv(index=False).encode(),
         file_name="result.csv",
         mime="text/csv",
         key=f"csv_{key}",
     )
     c2.download_button(
-        "⬇️ JSON",
+        ":material/download: JSON",
         df.to_json(orient="records", indent=2).encode(),
         file_name="result.json",
         mime="application/json",
@@ -158,14 +158,13 @@ def _render_export(df: pd.DataFrame, key: str):
 
 # ── Sidebar ───────────────────────────────────────────────────────
 with st.sidebar:
-    st.title("🧭 QueryPilot v2")
-    st.caption("Natural language → SQL → results")
+    st.header("QueryPilot")
 
     # Multi-DB switcher
     all_dbs = list_databases()
     if all_dbs:
         db_labels = {db.name: db for db in all_dbs}
-        chosen_label = st.selectbox("🗄️ Database", list(db_labels.keys()),
+        chosen_label = st.selectbox("Database", list(db_labels.keys()),
                                     index=list(db_labels.keys()).index(DEFAULT_DB.name)
                                     if DEFAULT_DB.name in db_labels else 0)
         active_db = db_labels[chosen_label]
@@ -186,8 +185,8 @@ with st.sidebar:
     backend = "Anthropic Claude" if _USE_ANTHROPIC else f"Ollama ({LLM_MODEL_OLLAMA})"
     st.markdown(f"**LLM:** {backend}")
 
-    st.divider()
-    st.markdown("""
+    if not DEMO_MODE:
+        st.markdown("""
     **Try asking**
     - Show all customers with 3+ failed transactions in the last 30 days
     - Top 5 merchants by total transaction value this year
@@ -198,28 +197,25 @@ with st.sidebar:
     """)
 
     st.divider()
-    with st.expander("📋 Database schema"):
+    with st.expander(":material/schema: Database schema"):
         if active_db.exists():
             st.code(get_schema(active_db), language="sql")
         else:
             st.warning("Database not found.")
 
     st.divider()
-    if st.button("🗑️ Clear chat history"):
+    if st.button(":material/delete: Clear chat"):
         st.session_state.history = []
         st.rerun()
 
 # ── Header ────────────────────────────────────────────────────────
-st.title("Ask your database anything")
+st.title("Ask your database a question")
+st.markdown("QueryPilot writes the SQL and runs it on a read-only connection, so a query can never change your data.")
 
 if DEMO_MODE:
-    st.info(
-        "🧪 **Demo mode** — no LLM key or local Ollama detected, so live "
-        "natural-language translation is off. Pick an example below: its SQL is "
-        "pre-written, but it runs **live** against the database and the results and "
-        "charts are real. Add an `ANTHROPIC_API_KEY` or run Ollama to ask your own "
-        "questions in plain English.",
-        icon="🧪",
+    st.caption(
+        ":material/science: **Demo mode**: no LLM is connected, so pick an example. Its SQL is pre-written, but it "
+        "runs live and the results are real. Add an `ANTHROPIC_API_KEY` or run Ollama to ask your own questions."
     )
 
 if not active_db.exists():
@@ -227,7 +223,7 @@ if not active_db.exists():
     st.stop()
 
 # ── Tabs: Chat | Query History ────────────────────────────────────
-tab_chat, tab_history = st.tabs(["💬 Chat", "📜 Query History"])
+tab_chat, tab_history = st.tabs([":material/chat: Ask", ":material/history: History"])
 
 # ── Chat Tab ──────────────────────────────────────────────────────
 with tab_chat:
@@ -236,16 +232,16 @@ with tab_chat:
 
     # Render past messages
     for item in st.session_state.history:
-        with st.chat_message("user"):
+        with st.chat_message("user", avatar=":material/person:"):
             st.markdown(item["question"])
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant", avatar=":material/database:"):
             if item.get("corrected"):
-                st.caption("⚙️ Auto-corrected")
+                st.caption("Auto-corrected")
             if item.get("summary"):
                 st.markdown(f"**{item['summary']}**")
             st.code(item["sql"], language="sql")
             if item.get("explain_plan"):
-                with st.expander("🔍 Query Plan"):
+                with st.expander(":material/account_tree: Query plan"):
                     st.code(item["explain_plan"])
             _render_rag_context(item)
             if item.get("error"):
@@ -264,19 +260,21 @@ with tab_chat:
     demo_sql = None
     if DEMO_MODE:
         examples = _load_examples()
-        labels = ["— pick an example query —"] + [e["question"] for e in examples]
-        picked = st.selectbox("Example questions", labels, key="demo_pick")
-        if picked and picked != labels[0]:
+        labels = [e["question"] for e in examples]
+        # the first example runs on load, so a visitor sees a result before clicking anything
+        picked = st.pills("Example questions", labels, default=labels[0] if labels else None, key="demo_pick")
+        if picked and picked != st.session_state.get("last_demo"):
+            st.session_state.last_demo = picked
             question = picked
             demo_sql = next(e["sql"] for e in examples if e["question"] == picked)
     else:
         question = st.chat_input("e.g. Top 10 merchants by failed transaction rate")
 
     if question:
-        with st.chat_message("user"):
+        with st.chat_message("user", avatar=":material/person:"):
             st.markdown(question)
 
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant", avatar=":material/database:"):
             with st.spinner("Querying…"):
                 if demo_sql is not None:
                     result = run_sql(demo_sql, db_path=active_db, max_rows=max_rows)
@@ -306,7 +304,7 @@ with tab_chat:
                 entry["used_rag_fallback"] = result.used_rag_fallback
 
             if result.corrected:
-                st.caption("⚙️ First attempt failed — auto-corrected")
+                st.caption("First attempt failed — auto-corrected")
 
             if result.summary:
                 st.markdown(f"**{result.summary}**")
@@ -315,7 +313,7 @@ with tab_chat:
             st.code(result.sql, language="sql")
 
             if result.explain_plan:
-                with st.expander("🔍 Query Plan"):
+                with st.expander(":material/account_tree: Query plan"):
                     st.code(result.explain_plan)
                 entry["explain_plan"] = result.explain_plan
 
@@ -337,10 +335,10 @@ with tab_chat:
 
 # ── History Tab ───────────────────────────────────────────────────
 with tab_history:
-    st.subheader("Persistent Query History")
+    st.subheader("Past queries")
     hist = load_history()
     if not hist:
-        st.info("No queries yet. Start chatting!")
+        st.info("No queries yet.")
     else:
         df_hist = pd.DataFrame(hist[::-1])  # newest first
         df_hist["success"] = df_hist["error"].apply(lambda e: not e)
@@ -350,7 +348,7 @@ with tab_history:
         st.dataframe(df_hist, use_container_width=True, hide_index=True)
 
         st.download_button(
-            "⬇️ Download history as JSON",
+            ":material/download: Download history",
             json.dumps(hist, indent=2).encode(),
             file_name="query_history.json",
             mime="application/json",

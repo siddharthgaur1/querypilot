@@ -22,7 +22,7 @@
 > run live against the database (real query, real results). (First load may take ~30s
 > if the app is asleep.)
 
-![QueryPilot demo mode running a live example query](assets/demo-live-query.png)
+![QueryPilot demo mode: the SQL, its results and a bar chart of them](assets/demo-live-query.png)
 
 ## Problem → Approach → Result
 

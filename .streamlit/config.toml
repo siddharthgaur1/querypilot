@@ -1,0 +1,29 @@
+# Look of the app. Charts take their colours from here too, so none are hardcoded in the code.
+[theme]
+base = "dark"
+primaryColor = "#5EEAD4"
+backgroundColor = "#07090C"
+secondaryBackgroundColor = "#10171A"
+textColor = "#EEF2F0"
+linkColor = "#5EEAD4"
+borderColor = "#1E2A2B"
+codeBackgroundColor = "#0C1114"
+codeTextColor = "#A7F3E4"
+blueColor = "#93A8F4"
+blueTextColor = "#B9C6F8"
+blueBackgroundColor = "#141B2C"
+showWidgetBorder = true
+baseRadius = "10px"
+buttonRadius = "full"
+font = "'General Sans':https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap, sans-serif"
+headingFont = "'Clash Display':https://api.fontshare.com/v2/css?f[]=clash-display@500&display=swap, sans-serif"
+headingFontWeights = [500, 500, 500, 500, 500, 500]
+headingFontSizes = ["2.6rem", "1.5rem", "1.25rem"]
+metricValueFontSize = "1.45rem"
+metricValueFontWeight = 500
+chartCategoricalColors = ["#5EEAD4", "#FBBF24", "#93A8F4", "#F08A7B", "#A3D977", "#C79BF2"]
+chartSequentialColors = ["#0F1C1E", "#12302F", "#134440", "#145A53", "#167167", "#1B897C", "#26A392", "#38BDAA", "#4BD5C0", "#5EEAD4"]
+
+[theme.sidebar]
+backgroundColor = "#0B1012"
+secondaryBackgroundColor = "#141C1F"
